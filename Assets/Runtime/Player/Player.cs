@@ -9,6 +9,7 @@ public class Player : MonoBehaviour
     private PlayerInputActions _inputActions;
     void Start()
     {
+        Cursor.lockState = CursorLockMode.Locked;
         _inputActions = new PlayerInputActions();
         _inputActions.Enable();
 

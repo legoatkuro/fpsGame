@@ -7,6 +7,7 @@ public struct CameraInput
 
 public class PlayerCamera : MonoBehaviour
 {
+    [SerializeField] private float sensitivity = 0.1f;
     private Vector3 _eulerAngles;
     public void Initialize(Transform target)
     {
@@ -16,7 +17,7 @@ public class PlayerCamera : MonoBehaviour
 
     public void UpdateRotation(CameraInput input)
     {
-        _eulerAngles += new Vector3(-input.Look.y, input.Look.x);
+        _eulerAngles += new Vector3(-input.Look.y, input.Look.x) * sensitivity;
         transform.eulerAngles = _eulerAngles;
     }
     public void UpdatePosition(Transform target)
