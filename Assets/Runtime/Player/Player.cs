@@ -24,6 +24,14 @@ public class Player : MonoBehaviour
 
     void Update()
     {
-        
+        var input = _inputActions.Gameplay;
+
+        var CameraInput = new CameraInput { Look = input.Look.ReadValue<Vector2>() };
+        playerCamera.UpdateRotation(CameraInput);
+    }
+
+    void LateUpdate()
+    {
+        playerCamera.UpdatePosition(playerCharacter.GetCameraTarget());
     }
 }
