@@ -25,7 +25,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
 
     [SerializeField] private KinematicCharacterMotor motor;
     [SerializeField] private Transform root;
-    [SerializeField] private Transform camerTarget;
+    [SerializeField] private Transform cameraTarget;
     [Space]
     [SerializeField] private float walkSpeed = 20f;
     [SerializeField] private float crouchSpeed = 7f;
@@ -35,19 +35,19 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [Space]
     [SerializeField] private float standHeight = 2f;
     [SerializeField] private float crouchHeight = 1f;
+    [SerializeField] private float crouchHeightResponse = 15f;
     [Range(0f, 1f)]
     [SerializeField] private float standCameraTargetHeight = 0.8f;
     [Range(0f, 1f)]
     [SerializeField] private float crouchCameraTargetHeight = 0.6f;
 
     private Stance _stance;
-
     private Quaternion _requestedRotation;
     private Vector3 _requestedMovement;
     private bool _requestedJump;
     private bool _requestedCrouch;
 
-    public Transform GetCameraTarget() => camerTarget;
+    public Transform GetCameraTarget() => cameraTarget;
 
     private Collider[] _uncrouchOverLapResults;
     public void Initialize()
@@ -123,7 +123,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         }
     }
 
-    public void UpdateBody()
+    public void UpdateBody(float deltaTime)
     {
         var currentHeight = motor.Capsule.height;
         var normalizedHeight = currentHeight / standHeight;
@@ -136,8 +136,19 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         );
         var rootTargetScale = new Vector3(1f, normalizedHeight, 1f);
 
-        camerTarget.localPosition = new Vector3(0f, camerTargetHeight, 0f);
-        root.localScale = rootTargetScale;
+        cameraTarget.localPosition = Vector3.Lerp
+        (
+            a: cameraTarget.localPosition,
+            b: new Vector3(0f, camerTargetHeight, 0f),
+            t: 1f - Mathf.Exp(-crouchHeightResponse * deltaTime) 
+        );
+
+        root.localScale = Vector3.Lerp
+        (
+            a: root.localScale,
+            b: rootTargetScale,
+            t: 1f - Mathf.Exp(-crouchHeightResponse * deltaTime)
+        );
     }
 
     public bool IsColliderValidForCollisions(Collider coll) => true;

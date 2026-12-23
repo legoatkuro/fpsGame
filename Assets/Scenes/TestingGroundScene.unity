@@ -2556,13 +2556,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCharacter
   motor: {fileID: 1180178925}
   root: {fileID: 942074803}
-  camerTarget: {fileID: 298346770}
+  cameraTarget: {fileID: 298346770}
   walkSpeed: 20
   crouchSpeed: 7
   jumpSpeed: 20
   gravity: -90
   standHeight: 2
   crouchHeight: 1
+  crouchHeightResponse: 15
   standCameraTargetHeight: 0.8
   crouchCameraTargetHeight: 0.6
 --- !u!114 &1180178925
@@ -3315,7 +3316,7 @@ Transform:
   m_GameObject: {fileID: 1670728481}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 1, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
