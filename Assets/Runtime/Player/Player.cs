@@ -34,7 +34,8 @@ public class Player : MonoBehaviour
         // keyboard input
         var characterInput = new CharacterInput
         {
-            Rotation = playerCamera.transform.rotation
+            Rotation = playerCamera.transform.rotation,
+            Move     = input.Move.ReadValue<Vector2>()
         };
         playerCharacter.UpdateInput(characterInput);
     }
