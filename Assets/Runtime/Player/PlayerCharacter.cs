@@ -29,6 +29,8 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [Space]
     [SerializeField] private float walkSpeed = 20f;
     [SerializeField] private float crouchSpeed = 7f;
+    [SerializeField] private float walkResponse = 25f;
+    [SerializeField] private float crouchResponse = 20f;
     [Space]
     [SerializeField] private float jumpSpeed = 20f;
     [SerializeField] private float gravity = -90f;
@@ -186,8 +188,17 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             var speed = _stance is Stance.Stand
                 ? walkSpeed
                 : crouchSpeed;
+            var response = _stance is Stance.Stand
+                ? walkResponse
+                : crouchResponse;
 
-            currentVelocity = groundedMovement * speed;
+            var targetVelocity = groundedMovement * speed;
+            currentVelocity = Vector3.Lerp
+            (
+                a: currentVelocity,
+                b: targetVelocity,
+                t: 1f - Mathf.Exp(-response * deltaTime)
+            );
         }
 
         // in air
