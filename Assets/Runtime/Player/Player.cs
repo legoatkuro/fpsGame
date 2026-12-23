@@ -36,9 +36,14 @@ public class Player : MonoBehaviour
         {
             Rotation = playerCamera.transform.rotation,
             Move     = input.Move.ReadValue<Vector2>(),
-            Jump     = input.Jump.WasPerformedThisFrame()
+            Jump     = input.Jump.WasPressedThisFrame(),
+            Crouch   = input.Crouch.WasPressedThisFrame()
+                ? CrouchInput.Toggle
+                : CrouchInput.None
+            
         };
         playerCharacter.UpdateInput(characterInput);
+        playerCharacter.UpdateBody();
     }
 
     void LateUpdate()
