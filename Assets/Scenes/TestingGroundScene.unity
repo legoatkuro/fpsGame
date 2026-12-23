@@ -258,6 +258,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14e50fb4448be58449c13af249b1ede2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCamera
+  sensitivity: 0.1
 --- !u!1 &176066937
 GameObject:
   m_ObjectHideFlags: 0
@@ -2222,7 +2223,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   playerCharacter: {fileID: 1180178924}
-  playerCamera: {fileID: 0}
+  playerCamera: {fileID: 91448523}
 --- !u!1 &1092777546
 GameObject:
   m_ObjectHideFlags: 0
