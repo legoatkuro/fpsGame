@@ -1,3 +1,4 @@
+using System;
 using KinematicCharacterController;
 using UnityEngine;
 
@@ -5,6 +6,8 @@ public struct CharacterInput
 {
     public Quaternion Rotation;
     public Vector2 Move;
+
+    public bool Jump;
 }
 
 public class PlayerCharacter : MonoBehaviour, ICharacterController
@@ -14,9 +17,13 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [SerializeField] private Transform camerTarget;
     [Space]
     [SerializeField] private float walkSpeed = 20f;
+    [Space]
+    [SerializeField] private float jumpSpeed = 20f;
+    [SerializeField] private float gravity = -90f;
 
     private Quaternion _requestedRotation;
     private Vector3 _requestedMovement;
+    private bool _requestedJump;
 
     public Transform GetCameraTarget() => camerTarget;
     public void Initialize()
@@ -27,15 +34,17 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     public void UpdateInput(CharacterInput input)
     {
         _requestedRotation = input.Rotation;
-    
+
         _requestedMovement = new Vector3(input.Move.x, 0f, input.Move.y);
         _requestedMovement = Vector3.ClampMagnitude(_requestedMovement, 1f);
         _requestedMovement = input.Rotation * _requestedMovement;
+
+        _requestedJump = _requestedJump || input.Jump;
     }
 
-    public void AfterCharacterUpdate(float deltaTime){}
+    public void AfterCharacterUpdate(float deltaTime) { }
 
-    public void BeforeCharacterUpdate(float deltaTime) {}
+    public void BeforeCharacterUpdate(float deltaTime) { }
 
     public bool IsColliderValidForCollisions(Collider coll) => true;
 
@@ -55,18 +64,39 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             _requestedRotation * Vector3.forward,
             motor.CharacterUp
         );
-        
+
         if (forward != Vector3.zero)
             currentRotation = Quaternion.LookRotation(forward, motor.CharacterUp);
     }
     public void UpdateVelocity(ref Vector3 currentVelocity, float deltaTime)
     {
-        var groundedMovement = motor.GetDirectionTangentToSurface
-        (
-            direction: _requestedMovement,
-            surfaceNormal: motor.GroundingStatus.GroundNormal
-        ) * _requestedMovement.magnitude;
+        if (motor.GroundingStatus.IsStableOnGround)
+        {
+            var groundedMovement = motor.GetDirectionTangentToSurface
+            (
+                direction: _requestedMovement,
+                surfaceNormal: motor.GroundingStatus.GroundNormal
+            ) * _requestedMovement.magnitude;
 
-        currentVelocity = groundedMovement * walkSpeed;
+            currentVelocity = groundedMovement * walkSpeed;
+        }
+        
+        // in air
+        else
+        {
+            currentVelocity += motor.CharacterUp * gravity * deltaTime;
+        } 
+
+        if (_requestedJump)
+        {
+            _requestedJump = false;
+            
+            motor.ForceUnground(time: 0f);
+
+            var currentVerticalSpeed = Vector3.Dot(currentVelocity, motor.CharacterUp);
+            var targetVerticalSpeed = Mathf.Max(currentVerticalSpeed, jumpSpeed);
+
+            currentVelocity += motor.CharacterUp * (targetVerticalSpeed - currentVerticalSpeed);
+        }
     }
 }
