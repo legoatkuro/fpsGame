@@ -1,4 +1,5 @@
 using KinematicCharacterController;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public enum CrouchInput
@@ -32,6 +33,9 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [SerializeField] private float crouchSpeed = 7f;
     [SerializeField] private float walkResponse = 25f;
     [SerializeField] private float crouchResponse = 20f;
+    [Space]
+    [SerializeField] private float airSpeed = 15f;
+    [SerializeField] private float airAcceleration = 70f;
     [Space]
     [SerializeField] private float jumpSpeed = 20f;
     [Range(0f, 1f)]
@@ -209,6 +213,33 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         // in air
         else
         {
+            //move 
+            if (_requestedMovement.sqrMagnitude > 0f)
+            {
+                var planarMovement = Vector3.ProjectOnPlane
+                (
+                    vector: _requestedMovement,
+                    planeNormal: motor.CharacterUp
+                ) * _requestedMovement.magnitude;
+
+                var currentPlanarVelocity = Vector3.ProjectOnPlane
+                (
+                    vector: currentVelocity,
+                    planeNormal: motor.CharacterUp
+                );
+
+                // calculate movement force
+                var movementForce = planarMovement * airAcceleration * deltaTime;
+
+                // add it to current planar velocity
+                var targetPlanarVelocity = currentPlanarVelocity + movementForce;
+
+                // limit target velocity to established airspeed
+                targetPlanarVelocity = Vector3.ClampMagnitude(targetPlanarVelocity, airSpeed);
+
+                // steering
+                currentVelocity += targetPlanarVelocity - currentPlanarVelocity;
+            }
             // gravity
             var effectiveGravity = gravity;
             var verticalSpeed = Vector3.Dot(currentVelocity, motor.CharacterUp);
