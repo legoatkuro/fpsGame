@@ -293,7 +293,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 {
                     var force = Vector3.ProjectOnPlane
                     (
-                        vector: motor.CharacterUp,
+                        vector: -motor.CharacterUp,
                         planeNormal: motor.GroundingStatus.GroundNormal
                     ) * slideGravity;
 
