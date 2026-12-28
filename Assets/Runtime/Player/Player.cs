@@ -1,5 +1,6 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+
 
 public class Player : MonoBehaviour
 {
@@ -7,6 +8,9 @@ public class Player : MonoBehaviour
     [SerializeField] private PlayerCamera playerCamera;
     [SerializeField] private CameraSpring cameraSpring;
     [SerializeField] private CameraLean cameraLean;
+    [Space]
+    [SerializeField] private Volume volume;
+    [SerializeField] private StanceVignette stanceVignette;
 
     private PlayerInputActions _inputActions;
     void Start()
@@ -20,6 +24,8 @@ public class Player : MonoBehaviour
 
         cameraSpring.Initialize();
         cameraLean.Initialize();
+
+        stanceVignette.Initialize(volume.profile);
     }
 
     void OnDestroy()
@@ -68,5 +74,7 @@ public class Player : MonoBehaviour
             state.Acceleration,
             cameraTarget.up
         );
+
+        stanceVignette.UpdateVignette(deltaTime, state.Stance);
     }
 }
