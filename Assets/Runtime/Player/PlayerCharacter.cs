@@ -45,6 +45,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [SerializeField] private float airAcceleration = 70f;
     [Space]
     [SerializeField] private float jumpSpeed = 20f;
+    [SerializeField] private float coyoteTime = 0.2f;
     [Range(0f, 1f)]
     [SerializeField] private float jumpSustainGravity = 0.4f;
     [SerializeField] private float gravity = -90f;
@@ -74,6 +75,10 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     private bool _requestedCrouch;
     private bool _requestedCrouchInAir;
 
+    private float _timeSinceUngrounded;
+    private float _timeSinceJumpRequest;
+    private bool _ungroundedDueToJump;
+
     public Transform GetCameraTarget() => cameraTarget;
 
     private Collider[] _uncrouchOverLapResults;
@@ -94,7 +99,13 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         _requestedMovement = Vector3.ClampMagnitude(_requestedMovement, 1f);
         _requestedMovement = input.Rotation * _requestedMovement;
 
+        var wasRequestingJump = _requestedJump;
         _requestedJump = _requestedJump || input.Jump;
+
+        if (_requestedJump && wasRequestingJump)
+        {
+            _timeSinceJumpRequest = 0f;
+        }
         _requestedSustainedJump = input.JumpSustain;
 
         var wasRequestingCrouch = _requestedCrouch;
@@ -223,6 +234,9 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         // if on the ground
         if (motor.GroundingStatus.IsStableOnGround)
         {
+            _timeSinceUngrounded = 0f;
+            _ungroundedDueToJump = false;
+
             var groundedMovement = motor.GetDirectionTangentToSurface
                 (
                 direction: _requestedMovement,
@@ -319,6 +333,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         // in air
         else
         {
+            _timeSinceUngrounded += deltaTime;
             //move 
             if (_requestedMovement.sqrMagnitude > 0f)
             {
@@ -393,14 +408,16 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         if (_requestedJump)
         {
             var grounded = motor.GroundingStatus.IsStableOnGround;
+            var canCoyoteJump = _timeSinceUngrounded < coyoteTime && !_ungroundedDueToJump;
 
-            if (grounded)
+            if (grounded || canCoyoteJump)
             {
                 _requestedJump = false; // unset jump request
                 _requestedCrouch = false; // request character uncrouch
                 _requestedCrouchInAir = false;
 
                 motor.ForceUnground(time: 0f);
+                _ungroundedDueToJump = true;
 
                 var currentVerticalSpeed = Vector3.Dot(currentVelocity, motor.CharacterUp);
                 var targetVerticalSpeed = Mathf.Max(currentVerticalSpeed, jumpSpeed);
@@ -409,9 +426,12 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             }
 
             else
-            {   
-                // deny jump request
-                _requestedJump = false;
+            {
+                _timeSinceJumpRequest += deltaTime;
+
+                // defer jump request
+                var canJumpLater = _timeSinceJumpRequest < coyoteTime;
+                _requestedJump = canJumpLater;
             }
         }
     }
