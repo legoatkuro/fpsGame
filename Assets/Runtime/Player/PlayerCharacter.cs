@@ -104,10 +104,10 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             CrouchInput.None => _requestedCrouch,
             _ => _requestedCrouch
         };
-        
-        if (_requestedCrouch && !wasRequestingCrouch) 
+
+        if (_requestedCrouch && !wasRequestingCrouch)
             _requestedCrouchInAir = !_state.Grounded;
-        else if (!_requestedCrouch && wasRequestingCrouch) 
+        else if (!_requestedCrouch && wasRequestingCrouch)
             _requestedCrouchInAir = false;
     }
 
@@ -248,9 +248,9 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                             planeNormal: motor.GroundingStatus.GroundNormal
                         );
                     }
-                    
+
                     var effectiveSlideStartSpeed = slideStartSpeed;
-                    if(!_laststate.Grounded && !_requestedCrouchInAir)
+                    if (!_laststate.Grounded && !_requestedCrouchInAir)
                     {
                         effectiveSlideStartSpeed = 0f;
                         _requestedCrouchInAir = false;
@@ -273,7 +273,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                     : crouchSpeed;
                 var response = _state.Stance is Stance.Stand
                     ? walkResponse
-                    : crouchResponse; 
+                    : crouchResponse;
 
                 var targetVelocity = groundedMovement * speed;
                 currentVelocity = Vector3.Lerp
@@ -311,7 +311,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
 
                 // stop
                 if (currentVelocity.magnitude < slideEndSpeed)
-                    _state.Stance = Stance.Crouch; 
+                    _state.Stance = Stance.Crouch;
             }
         }
 
@@ -392,16 +392,27 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
 
         if (_requestedJump)
         {
-            _requestedJump = false; // unset jump request
-            _requestedCrouch = false; // request character uncrouch
-            _requestedCrouchInAir = false;
+            var grounded = motor.GroundingStatus.IsStableOnGround;
 
-            motor.ForceUnground(time: 0f);
+            if (grounded)
+            {
+                _requestedJump = false; // unset jump request
+                _requestedCrouch = false; // request character uncrouch
+                _requestedCrouchInAir = false;
 
-            var currentVerticalSpeed = Vector3.Dot(currentVelocity, motor.CharacterUp);
-            var targetVerticalSpeed = Mathf.Max(currentVerticalSpeed, jumpSpeed);
+                motor.ForceUnground(time: 0f);
 
-            currentVelocity += motor.CharacterUp * (targetVerticalSpeed - currentVerticalSpeed);
+                var currentVerticalSpeed = Vector3.Dot(currentVelocity, motor.CharacterUp);
+                var targetVerticalSpeed = Mathf.Max(currentVerticalSpeed, jumpSpeed);
+
+                currentVelocity += motor.CharacterUp * (targetVerticalSpeed - currentVerticalSpeed);
+            }
+
+            else
+            {   
+                // deny jump request
+                _requestedJump = false;
+            }
         }
     }
 }
