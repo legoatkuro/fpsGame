@@ -1,5 +1,4 @@
 using KinematicCharacterController;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public enum CrouchInput
@@ -17,6 +16,7 @@ public struct CharacterState
     public bool Grounded;
     public Stance Stance;
     public Vector3 Velocity;
+    public Vector3 Acceleration;
 }
 
 public struct CharacterInput
@@ -66,7 +66,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     [SerializeField] private float crouchCameraTargetHeight = 0.6f;
 
     private CharacterState _state;
-    private CharacterState _laststate;
+    private CharacterState _lastState;
     private CharacterState _tempState;
     private Quaternion _requestedRotation;
     private Vector3 _requestedMovement;
@@ -85,7 +85,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     public void Initialize()
     {
         _state.Stance = Stance.Stand;
-        _laststate = _state;
+        _lastState = _state;
         _uncrouchOverLapResults = new Collider[8];
 
         motor.CharacterController = this;
@@ -172,7 +172,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         // update motor and character states
         _state.Grounded = motor.GroundingStatus.IsStableOnGround;
         _state.Velocity = motor.Velocity;
-        _laststate = _tempState;
+        _lastState = _tempState;
     }
 
     public void UpdateBody(float deltaTime)
@@ -231,6 +231,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
     }
     public void UpdateVelocity(ref Vector3 currentVelocity, float deltaTime)
     {
+        _state.Acceleration = Vector3.zero;
         // if on the ground
         if (motor.GroundingStatus.IsStableOnGround)
         {
@@ -247,8 +248,8 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             {
                 var moving = groundedMovement.sqrMagnitude > 0f;
                 var crouching = _state.Stance is Stance.Crouch;
-                var wasStanding = _laststate.Stance is Stance.Stand;
-                var wasInAir = !_laststate.Grounded;
+                var wasStanding = _lastState.Stance is Stance.Stand;
+                var wasInAir = !_lastState.Grounded;
 
                 if (moving && crouching && (wasStanding || wasInAir))
                 {
@@ -258,13 +259,13 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                     {
                         currentVelocity = Vector3.ProjectOnPlane
                         (
-                            vector: _laststate.Velocity,
+                            vector: _lastState.Velocity,
                             planeNormal: motor.GroundingStatus.GroundNormal
                         );
                     }
 
                     var effectiveSlideStartSpeed = slideStartSpeed;
-                    if (!_laststate.Grounded && !_requestedCrouchInAir)
+                    if (!_lastState.Grounded && !_requestedCrouchInAir)
                     {
                         effectiveSlideStartSpeed = 0f;
                         _requestedCrouchInAir = false;
@@ -290,12 +291,17 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                     : crouchResponse;
 
                 var targetVelocity = groundedMovement * speed;
-                currentVelocity = Vector3.Lerp
+                
+                var moveVelocity = Vector3.Lerp
                 (
                     a: currentVelocity,
                     b: targetVelocity,
                     t: 1f - Mathf.Exp(-response * deltaTime)
                 );
+
+                _state.Acceleration = moveVelocity - currentVelocity;
+                
+                currentVelocity = moveVelocity;
             }
             // continue sliding
             else
@@ -318,9 +324,15 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 {
                     var currentSpeed = currentVelocity.magnitude;
                     var targetVelocity = groundedMovement * currentSpeed;
-                    var steerForce = (targetVelocity - currentVelocity) * slideSteerAcceleration * deltaTime;
-                    currentVelocity += steerForce;
-                    currentVelocity = Vector3.ClampMagnitude(currentVelocity, currentSpeed);
+
+                    var steerVelocity = currentVelocity;
+
+                    var steerForce = (targetVelocity - steerVelocity) * slideSteerAcceleration * deltaTime;
+                    steerVelocity += steerForce;
+                    steerVelocity = Vector3.ClampMagnitude(steerVelocity, currentSpeed);
+
+                    _state.Acceleration = (steerVelocity - currentVelocity) / deltaTime;
+                    currentVelocity = steerVelocity;
                 }
 
                 // stop
@@ -435,4 +447,8 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
             }
         }
     }
+
+    public CharacterState GetState() => _state;
+    public CharacterState GetLastState() => _lastState;
+
 }
