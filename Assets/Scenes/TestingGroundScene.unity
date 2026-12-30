@@ -241,7 +241,7 @@ GameObject:
   m_Component:
   - component: {fileID: 91448522}
   - component: {fileID: 91448523}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Camera
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -276,7 +276,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14e50fb4448be58449c13af249b1ede2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerCamera
-  sensitivity: 0.1
+  sensitivity: 2
   maxLookAngle: 89
 --- !u!1 &298346769
 GameObject:
@@ -287,7 +287,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 298346770}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Camera Target
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -558,7 +558,7 @@ GameObject:
   m_Component:
   - component: {fileID: 464967900}
   - component: {fileID: 464967899}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Stance Vignette
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -718,7 +718,7 @@ GameObject:
   m_Component:
   - component: {fileID: 619003698}
   - component: {fileID: 619003697}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Lean
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -767,7 +767,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 780952084}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: FX
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -995,7 +995,7 @@ GameObject:
   - component: {fileID: 870952250}
   - component: {fileID: 870952252}
   - component: {fileID: 870952251}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Main Camera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
@@ -1014,7 +1014,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1254468831}
   m_Father: {fileID: 619003698}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &870952251
@@ -1121,7 +1122,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 942074803}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Root
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1154,7 +1155,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1027303274}
   - component: {fileID: 1027303275}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1192,11 +1193,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   playerCharacter: {fileID: 1180178924}
+  weapon: {fileID: 1254468830}
   playerCamera: {fileID: 91448523}
   cameraSpring: {fileID: 1439425526}
   cameraLean: {fileID: 619003697}
   volume: {fileID: 1726413769}
   stanceVignette: {fileID: 464967899}
+  holdToCrouch: 1
 --- !u!1 &1122692971
 GameObject:
   m_ObjectHideFlags: 0
@@ -1473,7 +1476,7 @@ GameObject:
   - component: {fileID: 1180178926}
   - component: {fileID: 1180178925}
   - component: {fileID: 1180178924}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Character
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1597,6 +1600,56 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 1, z: 0}
+--- !u!1 &1254468829
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1254468831}
+  - component: {fileID: 1254468830}
+  m_Layer: 3
+  m_Name: Weapon
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1254468830
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254468829}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9283af8d416d62747bc8c115fe78bca6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Weapon
+  aim: {fileID: 870952250}
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 55
+  fireRate: 8
+  range: 200
+--- !u!4 &1254468831
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254468829}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: -2, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 870952250}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1439425525
 GameObject:
   m_ObjectHideFlags: 0
@@ -1607,7 +1660,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1439425527}
   - component: {fileID: 1439425526}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Spring
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1657,7 +1710,7 @@ GameObject:
   - component: {fileID: 1670728482}
   - component: {fileID: 1670728484}
   - component: {fileID: 1670728483}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1746,7 +1799,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1726413768}
   - component: {fileID: 1726413769}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Volume
   m_TagString: Untagged
   m_Icon: {fileID: 0}

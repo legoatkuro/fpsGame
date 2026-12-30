@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 public class Player : MonoBehaviour
 {
     [SerializeField] private PlayerCharacter playerCharacter;
+    [SerializeField] private Weapon weapon;
     [SerializeField] private PlayerCamera playerCamera;
     [SerializeField] private CameraSpring cameraSpring;
     [SerializeField] private CameraLean cameraLean;
@@ -12,6 +13,7 @@ public class Player : MonoBehaviour
     [SerializeField] private Volume volume;
     [SerializeField] private StanceVignette stanceVignette;
     [SerializeField] private bool holdToCrouch = true;
+
 
     private PlayerInputActions _inputActions;
     void Start()
@@ -75,6 +77,7 @@ public class Player : MonoBehaviour
         );
 
         stanceVignette.UpdateVignette(deltaTime, state.Stance);
+        weapon.UpdateWeapon(deltaTime, _inputActions.Gameplay.Shoot.IsPressed());
     }
 
     private CrouchInput GetCrouchInput(InputAction crouch)
