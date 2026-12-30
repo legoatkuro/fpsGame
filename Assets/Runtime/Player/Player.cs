@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.Rendering;
-
+using UnityEngine.InputSystem;
 
 public class Player : MonoBehaviour
 {
@@ -11,6 +11,7 @@ public class Player : MonoBehaviour
     [Space]
     [SerializeField] private Volume volume;
     [SerializeField] private StanceVignette stanceVignette;
+    [SerializeField] private bool holdToCrouch = true;
 
     private PlayerInputActions _inputActions;
     void Start()
@@ -50,10 +51,8 @@ public class Player : MonoBehaviour
             Move        = input.Move.ReadValue<Vector2>(),
             Jump        = input.Jump.WasPressedThisFrame(),
             JumpSustain = input.Jump.IsPressed(),
-            Crouch      = input.Crouch.WasPressedThisFrame()
-                ? CrouchInput.Toggle
-                : CrouchInput.None
-            
+            Crouch      = GetCrouchInput(input.Crouch)
+
         };
         playerCharacter.UpdateInput(characterInput);
         playerCharacter.UpdateBody(deltaTime);
@@ -76,5 +75,13 @@ public class Player : MonoBehaviour
         );
 
         stanceVignette.UpdateVignette(deltaTime, state.Stance);
+    }
+
+    private CrouchInput GetCrouchInput(InputAction crouch)
+    {
+        if (holdToCrouch)
+            return crouch.IsPressed() ? CrouchInput.Hold : CrouchInput.Release;
+
+        return crouch.WasPressedThisFrame() ? CrouchInput.Toggle : CrouchInput.None;
     }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public enum CrouchInput
 {
-    None, Toggle
+    None, Toggle, Hold, Release
 }
 
 public enum Stance
@@ -112,7 +112,10 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         _requestedCrouch = input.Crouch switch
         {
             CrouchInput.Toggle => !_requestedCrouch,
+            CrouchInput.Hold => true,
+            CrouchInput.Release => false,
             CrouchInput.None => _requestedCrouch,
+
             _ => _requestedCrouch
         };
 
@@ -291,7 +294,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                     : crouchResponse;
 
                 var targetVelocity = groundedMovement * speed;
-                
+
                 var moveVelocity = Vector3.Lerp
                 (
                     a: currentVelocity,
@@ -300,7 +303,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 );
 
                 _state.Acceleration = moveVelocity - currentVelocity;
-                
+
                 currentVelocity = moveVelocity;
             }
             // continue sliding
