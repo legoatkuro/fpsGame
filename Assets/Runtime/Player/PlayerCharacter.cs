@@ -102,7 +102,7 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
         var wasRequestingJump = _requestedJump;
         _requestedJump = _requestedJump || input.Jump;
 
-        if (_requestedJump && wasRequestingJump)
+        if (_requestedJump && !wasRequestingJump)
         {
             _timeSinceJumpRequest = 0f;
         }
@@ -159,8 +159,8 @@ public class PlayerCharacter : MonoBehaviour, ICharacterController
                 motor.SetCapsuleDimensions
                 (
                     radius: motor.Capsule.radius,
-                    height: standHeight,
-                    yOffset: standHeight * 0.5f
+                    height: crouchHeight,
+                    yOffset: crouchHeight * 0.5f
                 );
             }
             else
