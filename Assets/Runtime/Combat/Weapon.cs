@@ -10,7 +10,6 @@ public class Weapon : MonoBehaviour
 
     private float _cooldown;
 
-    // decides when to fire
     public void UpdateWeapon(float deltaTime, bool shooting)
     {
         _cooldown -= deltaTime;
@@ -19,17 +18,16 @@ public class Weapon : MonoBehaviour
             return;
 
         _cooldown = 1f / fireRate;
-        Fire();
+        FireHitScan();
     }
 
-    // sends one hitscan shot
-    private void Fire()
+    private void FireHitScan()
     {
         if (!Physics.Raycast(aim.position, aim.forward, out var hit, range, hitMask))
+
             return;
 
-        Debug.DrawRay(hit.point, hit.normal, Color.red, 2f);
-        Debug.DrawLine(aim.position, hit.point, Color.yellow, 2f);
+        Debug.DrawLine(aim.position, hit.point, Color.red, 2f);
         Debug.Log($"Hit {hit.collider.name}");
     }
 }
