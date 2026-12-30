@@ -7,9 +7,12 @@ public struct CameraInput
 
 public class PlayerCamera : MonoBehaviour
 {
-    [SerializeField] private float sensitivity = 0.1f;
+    [Range(0.1f, 20f)]
+    [SerializeField] private float sensitivity = 2f;
     [Range(0f, 90f)]
-    [SerializeField] private float maxLookAngle = 89f;
+    [SerializeField] private float maxLookAngle = 85f;
+    private const float DEGREES_PER_COUNT = 0.022f;
+
     private Vector3 _eulerAngles;
     public void Initialize(Transform target)
     {
@@ -19,7 +22,7 @@ public class PlayerCamera : MonoBehaviour
 
     public void UpdateRotation(CameraInput input)
     {
-        _eulerAngles += new Vector3(-input.Look.y, input.Look.x) * sensitivity;
+        _eulerAngles += new Vector3(-input.Look.y, input.Look.x) * (DEGREES_PER_COUNT * sensitivity);
         _eulerAngles.x = Mathf.Clamp(_eulerAngles.x, -maxLookAngle, maxLookAngle);
         transform.eulerAngles = _eulerAngles;
     }
